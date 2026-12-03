@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hijri Calendar: Getting started</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar"></nav>
+<main>
+  <h1>Hijri and Gregorian date picker</h1>
+  <p class="lead">One script file adds a <code>&lt;hijri-calendar&gt;</code> tag to any web page. It has no dependencies and shows the Misri (Dawoodi Bohra) Hijri calendar beside Gregorian dates.</p>
+
+  <template class="example">
+    <hijri-calendar style="max-width:420px" numerals="latin" miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json"></hijri-calendar>
+  </template>
+
+  <h2 id="install">Add it to a page</h2>
+  <p>You do not need to download anything. Load the script from the hosted copy; it fetches its own font from the same place.</p>
+  <script type="text/plain" class="snippet">
+    <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"><\/script>
+  </script>
+
+  <h2 id="first">Your first date picker</h2>
+  <p>Put the input first and the calendar tag directly after it.</p>
+  <script type="text/plain" class="snippet">
+    <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"><\/script>
+
+    <label for="date">Date</label>
+    <input id="date" type="text">
+    <hijri-calendar target="#date" popup></hijri-calendar>
+  </script>
+  <p>Picking a day writes <code>2026-12-03</code> into the input. Load the script as a normal script, not with <code>type="module"</code> or through a bundler, so it can find the font.</p>
+
+  <h2 id="events">Show miqaats</h2>
+  <p>Add the address of the hosted events file.</p>
+  <script type="text/plain" class="snippet">
+    <input id="date" type="text">
+    <hijri-calendar target="#date" popup
+      miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json"></hijri-calendar>
+  </script>
+</main>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hijri Calendar: Use it in a website</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar"></nav>
+<main>
+  <h1>Use it in a website</h1>
+  <p class="lead">Pick the section that matches how the website is built. All examples load the hosted copy, so there are no files to install.</p>
+  <p>Two rules apply everywhere: the input must exist before the calendar tag, and every input needs its own <code>id</code>.</p>
+
+  <h2 id="form">HTML form (also PHP, ASP.NET, Django)</h2>
+  <p>The server receives ordinary text fields, so nothing changes on the back end.</p>
+  <script type="text/plain" class="snippet">
+    <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"><\/script>
+
+    <form action="/save" method="post">
+      <label for="event-date">Event date</label>
+      <input id="event-date" name="event_date" type="text" required>
+      <input id="event-date-hijri" name="event_date_hijri" type="text" readonly>
+      <hijri-calendar target="#event-date" target-hijri="#event-date-hijri"
+        popup hijri-format="hijri-iso"></hijri-calendar>
+      <button type="submit">Save</button>
+    </form>
+  </script>
+  <p>This submits <code>event_date=2026-12-03</code> and <code>event_date_hijri=1448-06-24</code>. When you show a saved record again, put the value in the input and the widget selects it.</p>
+
+  <h2 id="react">React <span class="tag">Tested with React 18</span></h2>
+  <p>Add the script to <code>index.html</code>, then wrap the tag in a component. Listen with a ref, because React 18 does not attach custom events from JSX.</p>
+  <script type="text/plain" class="snippet">
+    <!-- index.html, in <head> -->
+    <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"><\/script>
+  </script>
+  <script type="text/plain" class="snippet">
+    import { useEffect, useRef, useState } from "react";
+
+    export function HijriDateInput({ id, onSelect }) {
+      const calendar = useRef(null);
+      const [text, setText] = useState("");
+
+      useEffect(() => {
+        const node = calendar.current;
+        const handle = (e) => onSelect?.(e.detail);
+        node.addEventListener("hijri-change", handle);
+        return () => node.removeEventListener("hijri-change", handle);
+      }, [onSelect]);
+
+      return (
+        <>
+          <input id={id} value={text} onChange={(e) => setText(e.target.value)} />
+          <hijri-calendar ref={calendar} target={`#${id}`} popup="" />
+        </>
+      );
+    }
+  </script>
+  <p>Write boolean attributes as <code>popup=""</code> or <code>range=""</code>. With TypeScript, declare the tag in a <code>.d.ts</code> file.</p>
+
+  <h2 id="next">Next.js <span class="tag">Not tested</span></h2>
+  <p>The script needs the browser, so load it with <code>next/script</code>. Do not <code>import</code> it.</p>
+  <script type="text/plain" class="snippet">
+    "use client";
+    import Script from "next/script";
+
+    export default function BookingDate() {
+      return (
+        <>
+          <Script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js" />
+          <input id="booking-date" />
+          <hijri-calendar target="#booking-date" popup="" />
+        </>
+      );
+    }
+  </script>
+
+  <h2 id="vue">Vue 3 <span class="tag">Tested with the browser build</span></h2>
+  <p>Add the script to <code>index.html</code> and tell Vue that the tag is a custom element. <code>v-model</code> on the input updates when a day is picked.</p>
+  <script type="text/plain" class="snippet">
+    // vite.config.js
+    import { defineConfig } from "vite";
+    import vue from "@vitejs/plugin-vue";
+
+    export default defineConfig({
+      plugins: [vue({
+        template: { compilerOptions: { isCustomElement: (tag) => tag === "hijri-calendar" } }
+      })]
+    });
+  </script>
+  <script type="text/plain" class="snippet">
+    <script setup>
+    import { ref } from "vue";
+    const date = ref("");
+    const detail = ref(null);
+    <\/script>
+
+    <template>
+      <input id="visit-date" v-model="date">
+      <hijri-calendar target="#visit-date" popup @hijri-change="detail = $event.detail"></hijri-calendar>
+      <p v-if="detail">{{ detail.hijriText }}</p>
+    </template>
+  </script>
+
+  <h2 id="angular">Angular <span class="tag">Not tested</span></h2>
+  <p>Add the script tag to <code>src/index.html</code> and allow the custom tag with <code>CUSTOM_ELEMENTS_SCHEMA</code>.</p>
+  <script type="text/plain" class="snippet">
+    import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+    import { FormControl, ReactiveFormsModule } from "@angular/forms";
+
+    @Component({
+      selector: "app-visit-date",
+      standalone: true,
+      imports: [ReactiveFormsModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      template: `
+        <input id="visit-date" [formControl]="date">
+        <hijri-calendar target="#visit-date" popup
+          (hijri-change)="onPick($any($event).detail)"></hijri-calendar>
+      `
+    })
+    export class VisitDateComponent {
+      date = new FormControl("");
+      onPick(detail: any) { console.log(detail?.hijriText); }
+    }
+  </script>
+
+  <h2 id="wordpress">WordPress <span class="tag">Not tested</span></h2>
+  <p>For one page, add a <strong>Custom HTML</strong> block:</p>
+  <script type="text/plain" class="snippet">
+    <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"><\/script>
+
+    <input id="wp-date" type="text">
+    <hijri-calendar target="#wp-date" popup></hijri-calendar>
+  </script>
+  <p>To reuse it across pages, add a shortcode to your child theme's <code>functions.php</code> and write <code>[hijri_calendar]</code> in any page.</p>
+  <script type="text/plain" class="snippet">
+    add_shortcode('hijri_calendar', function () {
+        $base = 'https://hijri-calendar-woad.vercel.app';
+        wp_enqueue_script('hijri-calendar', $base . '/hijri-calendar.js', array(), null, true);
+
+        $id = wp_unique_id('hijri-date-');
+        return '<input id="' . esc_attr($id) . '" type="text">'
+             . '<hijri-calendar target="#' . esc_attr($id) . '" popup'
+             . ' miqaats-url="' . esc_url($base . '/miqaats.json') . '"></hijri-calendar>';
+    });
+  </script>
+  <p>Some WordPress accounts are not allowed to add scripts. Ask the site administrator.</p>
+
+  <h2 id="dynamic">Fields added after the page loads</h2>
+  <p>Create the input first, then the calendar.</p>
+  <template class="example">
+    <button type="button" id="i-add">Add a date field</button>
+    <div id="i-rows"></div>
+    <script>
+      (function () {
+        var count = 0;
+        document.getElementById("i-add").onclick = function () {
+          var input = document.createElement("input");
+          input.type = "text";
+          input.id = "i-date-" + (++count);
+          var cal = document.createElement("hijri-calendar");
+          cal.setAttribute("target", "#" + input.id);
+          cal.setAttribute("popup", "");
+          document.getElementById("i-rows").append(input, cal);
+        };
+      })();
+    </script>
+  </template>
+</main>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hijri Calendar: API reference</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar"></nav>
+<main>
+  <h1>API reference</h1>
+  <p class="lead">Months are numbered from 0 in code and from 1 in date text.</p>
+
+  <h2 id="attributes">Attributes</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Attribute</th><th>Default</th><th>What it does</th></tr>
+    <tr><td><code>target</code></td><td>none</td><td>CSS selector of the input that receives the date</td></tr>
+    <tr><td><code>target-hijri</code></td><td>none</td><td>Second input for the Hijri text</td></tr>
+    <tr><td><code>popup</code></td><td>off</td><td>Hidden until the input is focused or clicked</td></tr>
+    <tr><td><code>base</code></td><td><code>gregorian</code></td><td><code>gregorian</code> or <code>hijri</code></td></tr>
+    <tr><td><code>format</code></td><td><code>iso</code></td><td>Preset or tokens written to <code>target</code></td></tr>
+    <tr><td><code>hijri-format</code></td><td><code>hijri</code></td><td>Same, for <code>target-hijri</code></td></tr>
+    <tr><td><code>value</code></td><td>none</td><td>Starting selection</td></tr>
+    <tr><td><code>min</code>, <code>max</code></td><td>none</td><td>Earliest and latest clickable day</td></tr>
+    <tr><td><code>range</code></td><td>off</td><td>Pick a start and an end</td></tr>
+    <tr><td><code>range-separator</code></td><td><code> – </code></td><td>Text between the two range dates</td></tr>
+    <tr><td><code>week-start</code></td><td><code>sunday</code></td><td><code>monday</code> for Monday first</td></tr>
+    <tr><td><code>numerals</code></td><td><code>arabic</code></td><td><code>latin</code> for 0-9</td></tr>
+    <tr><td><code>miqaats-url</code></td><td>none</td><td>Address of the events file</td></tr>
+    <tr><td><code>max-badges</code></td><td><code>2</code></td><td>Event labels per day</td></tr>
+    <tr><td><code>hide-miqaats</code></td><td>off</td><td>Hides event labels and the list</td></tr>
+    <tr><td><code>theme</code></td><td>system</td><td><code>light</code> or <code>dark</code></td></tr>
+  </table></div>
+
+  <h2 id="formats">Formats and date text</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Preset</th><th>Example</th></tr>
+    <tr><td><code>iso</code></td><td>2026-10-20</td></tr>
+    <tr><td><code>gregorian</code></td><td>20 October 2026</td></tr>
+    <tr><td><code>hijri</code></td><td>10 Jumada al-Ula 1448H</td></tr>
+    <tr><td><code>hijri-iso</code></td><td>1448-05-10</td></tr>
+    <tr><td><code>both</code></td><td>10 Jumada al-Ula 1448H (20 October 2026)</td></tr>
+  </table></div>
+  <p>Tokens: <code>YYYY MM M DD D MMM MMMM</code> and <code>hYYYY hMM hM hDD hD hMMM hMMMM</code>. Literal text goes in <code>[brackets]</code>.</p>
+  <p>Date text is Gregorian (<code>2026-10-20</code>) unless it ends in <code>H</code> (<code>1448-05-10H</code>). The one exception: an input bound with <code>format="hijri-iso"</code> is read as Hijri.</p>
+
+  <h2 id="events">Events</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Event</th><th><code>detail</code></th></tr>
+    <tr><td><code>hijri-change</code></td><td><code>{hijri, gregorian, iso, hijriIso, hijriText, gregorianText, value, ajd, miqaats}</code>, or <code>null</code> after clearing</td></tr>
+    <tr><td><code>hijri-range-change</code></td><td><code>{start, end, days}</code>, or <code>null</code></td></tr>
+    <tr><td><code>hijri-open</code>, <code>hijri-close</code></td><td>empty</td></tr>
+    <tr><td><code>hijri-miqaats-loaded</code></td><td><code>{count}</code></td></tr>
+    <tr><td><code>hijri-error</code></td><td><code>{url, error}</code></td></tr>
+  </table></div>
+
+  <h2 id="members">Properties and methods</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Member</th><th>What it does</th></tr>
+    <tr><td><code>value</code></td><td>Selected day as a <code>Date</code>; settable</td></tr>
+    <tr><td><code>hijriValue</code></td><td><code>{year, month, date}</code>; settable</td></tr>
+    <tr><td><code>selected</code></td><td>Full detail object</td></tr>
+    <tr><td><code>rangeValue</code></td><td><code>{start, end, days}</code>; set with <code>{start, end}</code></td></tr>
+    <tr><td><code>miqaats</code></td><td>Event list; settable</td></tr>
+    <tr><td><code>open()</code>, <code>close()</code>, <code>toggle()</code>, <code>isOpen</code></td><td>Popup control</td></tr>
+    <tr><td><code>goTo(year, month)</code>, <code>goToToday()</code></td><td>Change the month shown</td></tr>
+    <tr><td><code>clear()</code></td><td>Clears the selection (inputs keep their text)</td></tr>
+    <tr><td><code>format(value, template)</code></td><td>Formats a date</td></tr>
+  </table></div>
+
+  <h2 id="static">Helpers</h2>
+  <script type="text/plain" class="snippet">
+    const HC = customElements.get("hijri-calendar");
+
+    HC.toHijri(new Date(2011, 2, 25));   // {year: 1432, month: 3, day: 20}
+    HC.toGregorian(1432, 3, 20);         // Date: 25 March 2011
+    HC.format("2026-10-20", "hijri");    // "10 Jumada al-Ula 1448H"
+    HC.parse("1448-05-10H");             // {iso, hijri, ajd}
+    HC.getMonthList("hijri", "ar");      // [{value, name}, ...]
+    HC.getYearList("gregorian", "en", 2020, 2030);
+  </script>
+
+  <h2 id="styling">Styling</h2>
+  <p>Variables: <code>--hc-font</code>, <code>--hc-font-size</code>, <code>--hc-bg</code>, <code>--hc-fg</code>, <code>--hc-muted</code>, <code>--hc-border</code>, <code>--hc-accent</code>, <code>--hc-accent-fg</code>, <code>--hc-hover-bg</code>, <code>--hc-today-bg</code>, <code>--hc-today-fg</code>, <code>--hc-range-bg</code>, <code>--hc-radius</code>, <code>--hc-cell-height</code>, <code>--hc-shadow</code>, <code>--hc-kind-urus</code>, <code>--hc-kind-shahadat</code>, <code>--hc-kind-festive</code>, <code>--hc-kind-night</code>, <code>--hc-kind-minor</code>.</p>
+  <p>Parts: <code>frame</code>, <code>header</code>, <code>year</code>, <code>button</code>, <code>year-button</code>, <code>year-list</code>, <code>today</code>, <code>month-row</code>, <code>nav</code>, <code>month</code>, <code>gregorian-range</code>, <code>grid</code>, <code>miqaats</code>.</p>
+
+  <h2 id="limits">Known limitations</h2>
+  <ul>
+    <li><code>clear()</code> does not empty the bound inputs.</li>
+    <li>Changing <code>week-start</code> after load needs a month change to redraw correctly.</li>
+    <li>Arrow keys and typed dates are not checked against <code>min</code> and <code>max</code>.</li>
+    <li>Arrow and Enter keys work only after a day is selected.</li>
+    <li>The year list covers 2000 to 2050, or 1400H to 1500H.</li>
+    <li>Creating the calendar from <code>data-</code> attributes on the script tag is not supported.</li>
+  </ul>
+</main>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

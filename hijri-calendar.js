@@ -293,6 +293,8 @@
     return -1;
   }
 
+  /* Text dates are Gregorian unless they carry an H suffix. preferHijri is only for reading
+     back an input whose own format is Hijri without that suffix (hijri-iso). */
   function parseValue(input, preferHijri) {
     if (input == null || input === "") return null;
     if (input instanceof Date) return isNaN(input.getTime()) ? null : dayHash(HijriDate.fromGregorian(input), false);
@@ -500,6 +502,7 @@
       self._onTargetFocus = self._onTargetFocus.bind(self);
       self._onTargetChange = self._onTargetChange.bind(self);
       self._onDocPointerDown = self._onDocPointerDown.bind(self);
+      self._position = self._position.bind(self);
       return self;
     }
 
@@ -525,11 +528,11 @@
       this._bindTargets();
 
       if (!this._selected) {
-        var fromAttr = parseValue(this.getAttribute("value"), true);
+        var fromAttr = parseValue(this.getAttribute("value"));
         if (fromAttr) {
           this._select(fromAttr, { write: true, emit: false });
         } else if (this._target && this._target.value) {
-          var fromTarget = parseValue(this._target.value, true);
+          var fromTarget = this._parseTargetText(this._target.value);
           if (fromTarget) this._select(fromTarget, { write: false, emit: false });
         }
       }
@@ -554,7 +557,7 @@
       } else if (name === "target" || name === "target-hijri") {
         this._bindTargets();
       } else if (name === "value") {
-        this._select(parseValue(newVal, true), { write: true, emit: false });
+        this._select(parseValue(newVal), { write: true, emit: false });
       } else if (name === "miqaats-url") {
         if (newVal) this._loadMiqaats(newVal); else this.miqaats = [];
       } else if (name === "popup" && newVal === null) {
@@ -607,7 +610,7 @@
           d.setFullYear(g.year);
           return d;
         },
-        set: function (v) { this._select(parseValue(v, true), { write: true, emit: false }); }
+        set: function (v) { this._select(parseValue(v), { write: true, emit: false }); }
       },
       hijriValue: {
         get: function () {
@@ -638,6 +641,7 @@
       if (!this.hasAttribute("popup") || this.hasAttribute("open")) return;
       this.setAttribute("open", "");
       this._setupPopupListeners();
+      this._position();
       fire(this, "hijri-open", {});
     };
 
@@ -645,6 +649,7 @@
       if (!this.hasAttribute("open")) return;
       this.removeAttribute("open");
       this._teardownPopupListeners();
+      this.style.left = this.style.top = this.style.maxHeight = this.style.overflowY = "";
       fire(this, "hijri-close", {});
     };
 
@@ -707,14 +712,14 @@
         setNativeValue(this._target, formatDay(s, f) + sep + formatDay(e, f));
         this._target.setAttribute("data-start-iso", formatDay(s, "iso"));
         this._target.setAttribute("data-end-iso", formatDay(e, "iso"));
-        fire(this._target, "input", {});
-        fire(this._target, "change", {});
+        fire(this._target, "input", { hijriSource: this });
+        fire(this._target, "change", { hijriSource: this });
       }
       if (this._targetHijri) {
         var hf = this.getAttribute("hijri-format") || "hijri";
         setNativeValue(this._targetHijri, formatDay(s, hf) + sep + formatDay(e, hf));
-        fire(this._targetHijri, "input", {});
-        fire(this._targetHijri, "change", {});
+        fire(this._targetHijri, "input", { hijriSource: this });
+        fire(this._targetHijri, "change", { hijriSource: this });
       }
     };
 
@@ -727,7 +732,7 @@
       };
     };
     P.format = function (val, template) {
-      var day = parseValue(val, true);
+      var day = parseValue(val);
       return day ? formatDay(day, template || this.getAttribute("format") || "iso") : "";
     };
 
@@ -768,8 +773,8 @@
       var weeks = this._view.weeks();
       var tbodyHtml = "";
       var maxBadges = parseInt(this.getAttribute("max-badges") || "2", 10);
-      var minDay = parseValue(this.getAttribute("min"), true);
-      var maxDay = parseValue(this.getAttribute("max"), true);
+      var minDay = parseValue(this.getAttribute("min"));
+      var maxDay = parseValue(this.getAttribute("max"));
 
       for (var w = 0; w < weeks.length; w++) {
         tbodyHtml += "<tr>";
@@ -829,6 +834,7 @@
       }
       this._els.tbody.innerHTML = tbodyHtml;
       this._renderMiqaatsList();
+      this._position(); // the month or event list may have changed the height
     };
 
     P._renderMiqaatsList = function () {
@@ -900,6 +906,15 @@
     };
 
     P._onGridKeydown = function (e) {
+      if (e.key === "Escape") {
+        this.close();
+        if (this._target) {
+          this._returningFocus = true; // so that focusing the input does not reopen the popup
+          this._target.focus();
+          this._returningFocus = false;
+        }
+        return;
+      }
       if (!this._selected) return;
       var curAjd = this._selected.ajd, nextAjd = curAjd;
       if (e.key === "ArrowLeft") nextAjd -= 1;
@@ -912,7 +927,6 @@
         if (this.hasAttribute("popup")) this.close();
         return;
       }
-      else if (e.key === "Escape") { this.close(); if (this._target) this._target.focus(); return; }
       else return;
 
       e.preventDefault();
@@ -938,14 +952,14 @@
         this._target.setAttribute("data-hijri", formatDay(day, "hijri-iso"));
         this._target.setAttribute("data-hijri-text", formatDay(day, "hijri"));
         this._target.setAttribute("data-ajd", day.ajd);
-        fire(this._target, "input", {});
-        fire(this._target, "change", {});
+        fire(this._target, "input", { hijriSource: this });
+        fire(this._target, "change", { hijriSource: this });
       }
       if (this._targetHijri) {
         var hFormat = this.getAttribute("hijri-format") || "hijri";
         setNativeValue(this._targetHijri, formatDay(day, hFormat));
-        fire(this._targetHijri, "input", {});
-        fire(this._targetHijri, "change", {});
+        fire(this._targetHijri, "input", { hijriSource: this });
+        fire(this._targetHijri, "change", { hijriSource: this });
       }
     };
 
@@ -1009,10 +1023,17 @@
       }
     };
 
-    P._onTargetFocus = function () { if (this.hasAttribute("popup")) this.open(); };
-    P._onTargetChange = function () {
+    P._onTargetFocus = function () { if (this.hasAttribute("popup") && !this._returningFocus) this.open(); };
+    P._parseTargetText = function (text) {
+      var format = this.getAttribute("format") || "iso";
+      return parseValue(text, /^hYYYY-hMM?-hDD?/.test(FORMAT_PRESETS[format] || format));
+    };
+
+    P._onTargetChange = function (e) {
+      // Our own write: the selection is already set, so do not read it back.
+      if (e && e.detail && e.detail.hijriSource === this) return;
       if (this._target) {
-        var parsed = parseValue(this._target.value, true);
+        var parsed = this._parseTargetText(this._target.value);
         if (parsed) this._select(parsed, { write: false, emit: true });
       }
     };
@@ -1020,10 +1041,43 @@
     P._setupPopupListeners = function () {
       this._onDocPointerDown = this._onDocPointerDown.bind(this);
       document.addEventListener("pointerdown", this._onDocPointerDown, true);
+      window.addEventListener("scroll", this._position, true);
+      window.addEventListener("resize", this._position);
     };
 
     P._teardownPopupListeners = function () {
       document.removeEventListener("pointerdown", this._onDocPointerDown, true);
+      window.removeEventListener("scroll", this._position, true);
+      window.removeEventListener("resize", this._position);
+    };
+
+    /* Place an open popup under its input, or above it when only that side has room. When
+       neither does, shrink it to the larger side and let it scroll, so the input stays visible.
+       Only a very short window makes it cover the input. */
+    P._position = function (e) {
+      if (e && e.target === this) return; // the popup's own scrolling
+      if (!this.isOpen || !this.hasAttribute("popup") || !this._target) return;
+      var gap = 4, minHeight = 240, style = this.style, view = document.documentElement;
+      var vw = view.clientWidth, vh = view.clientHeight, scrolled = this.scrollTop;
+      style.maxHeight = (vh - 2 * gap) + "px";
+      style.overflowY = "auto";
+      var input = this._target.getBoundingClientRect(), box = this.getBoundingClientRect();
+      var height = box.height, below = vh - input.bottom - 2 * gap, above = input.top - 2 * gap;
+      var left = Math.max(gap, Math.min(input.left, vw - box.width - gap)), top;
+      if (height <= below) top = input.bottom + gap;
+      else if (height <= above) top = input.top - gap - height;
+      else if (Math.max(below, above) >= minHeight) {
+        height = Math.min(height, Math.max(below, above));
+        top = below >= above ? input.bottom + gap : input.top - gap - height;
+        style.maxHeight = height + "px";
+      } else top = Math.max(gap, vh - gap - height);
+      style.left = left + "px";
+      style.top = top + "px";
+      // Inside a transformed ancestor, fixed positions are relative to it: correct the offset.
+      var placed = this.getBoundingClientRect();
+      style.left = (2 * left - placed.left) + "px";
+      style.top = (2 * top - placed.top) + "px";
+      this.scrollTop = scrolled;
     };
 
     P._onDocPointerDown = function (e) {
@@ -1032,8 +1086,8 @@
       if (path.indexOf(this) === -1 && (!this._target || path.indexOf(this._target) === -1)) this.close();
     };
 
-    HijriCalendarElement.format = function (val, tpl) { var d = parseValue(val, true); return d ? formatDay(d, tpl || "iso") : ""; };
-    HijriCalendarElement.parse = function (str) { var d = parseValue(str, true); return d ? { iso: formatDay(d, "iso"), hijri: formatDay(d, "hijri"), ajd: d.ajd } : null; };
+    HijriCalendarElement.format = function (val, tpl) { var d = parseValue(val); return d ? formatDay(d, tpl || "iso") : ""; };
+    HijriCalendarElement.parse = function (str) { var d = parseValue(str); return d ? { iso: formatDay(d, "iso"), hijri: formatDay(d, "hijri"), ajd: d.ajd } : null; };
     HijriCalendarElement.toHijri = function (date) { var hd = HijriDate.fromGregorian(date); return new HijriDate(hd.getYear(), hd.getMonth(), hd.getDate()); };
     HijriCalendarElement.toGregorian = function (y, m, d) { return new HijriDate(y, m, d).toGregorian(); };
     /**

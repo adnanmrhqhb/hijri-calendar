@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hijri Calendar: Features and demos</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="https://hijri-calendar-woad.vercel.app/hijri-calendar.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar"></nav>
+<main>
+  <h1>Features and demos</h1>
+  <p class="lead">Each box is live. The code under it is exactly what runs, apart from the page's own styling.</p>
+
+  <h2 id="popup">Popup picker</h2>
+  <p>The calendar opens under its input, or above it when there is only room there. In a short window it shrinks and scrolls.</p>
+  <template class="example">
+    <label for="f-popup">Date</label>
+    <input id="f-popup" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-popup" popup numerals="latin"></hijri-calendar>
+  </template>
+
+  <h2 id="inline">Inline calendar and the chosen date</h2>
+  <p>Without <code>popup</code> the calendar is always visible. Listen for <code>hijri-change</code>.</p>
+  <template class="example">
+    <hijri-calendar id="f-inline" style="max-width:420px" numerals="latin"></hijri-calendar>
+    <output id="f-inline-out">Pick a day.</output>
+    <script>
+      document.getElementById("f-inline").addEventListener("hijri-change", function (e) {
+        document.getElementById("f-inline-out").textContent =
+          e.detail ? e.detail.iso + "  =  " + e.detail.hijriText : "Cleared.";
+      });
+    </script>
+  </template>
+
+  <h2 id="hijri-view">Hijri view</h2>
+  <p><code>base="hijri"</code> lays the grid out by Hijri month. Leave out <code>numerals</code> for Arabic digits.</p>
+  <template class="example">
+    <hijri-calendar base="hijri" style="max-width:420px"></hijri-calendar>
+  </template>
+
+  <h2 id="formats">Output formats and a second Hijri field</h2>
+  <p><code>format</code> shapes the main input. <code>target-hijri</code> fills another one.</p>
+  <template class="example">
+    <label for="f-greg">Gregorian</label>
+    <input id="f-greg" type="text">
+    <label for="f-hij">Hijri</label>
+    <input id="f-hij" type="text" readonly>
+    <hijri-calendar target="#f-greg" target-hijri="#f-hij" format="D MMMM YYYY" hijri-format="hD hMMMM hYYYYH" numerals="latin" style="max-width:420px; margin-top:.75rem"></hijri-calendar>
+  </template>
+
+  <h2 id="range">Date range</h2>
+  <p>First click is the start, second is the end.</p>
+  <template class="example">
+    <label for="f-range">Stay</label>
+    <input id="f-range" type="text" readonly>
+    <hijri-calendar id="f-range-cal" target="#f-range" range range-separator=" to " numerals="latin" style="max-width:420px; margin-top:.75rem"></hijri-calendar>
+    <output id="f-range-out">Pick a start and an end.</output>
+    <script>
+      document.getElementById("f-range-cal").addEventListener("hijri-range-change", function (e) {
+        document.getElementById("f-range-out").textContent = e.detail
+          ? e.detail.days + " days: " + e.detail.start.hijriText + " to " + e.detail.end.hijriText
+          : "Cleared.";
+      });
+    </script>
+  </template>
+
+  <h2 id="limits">Earliest and latest day</h2>
+  <p>Dates are Gregorian unless they end in <code>H</code>. Limits apply to clicks only, so check the value again on your server.</p>
+  <template class="example">
+    <hijri-calendar id="f-limit" min="2026-12-05" max="2026-12-24" numerals="latin" style="max-width:420px"></hijri-calendar>
+    <script>
+      document.getElementById("f-limit").goTo(2026, 11); // December 2026
+    </script>
+  </template>
+
+  <h2 id="miqaats">Miqaats</h2>
+  <p>Point <code>miqaats-url</code> at the events file. Select a marked day to see the list.</p>
+  <template class="example">
+    <hijri-calendar miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json" max-badges="2" base="hijri" numerals="latin"></hijri-calendar>
+  </template>
+
+  <h2 id="week">Monday first and a fixed theme</h2>
+  <template class="example">
+    <hijri-calendar week-start="monday" theme="dark" numerals="latin" style="max-width:420px"></hijri-calendar>
+  </template>
+
+  <h2 id="colours">Your own colours</h2>
+  <p>Set CSS variables on the element.</p>
+  <template class="example">
+    <style>
+      .brand-calendar {
+        --hc-accent: #6d28d9;
+        --hc-accent-fg: #fff;
+        --hc-today-bg: #ede9fe;
+        --hc-today-fg: #3b0764;
+        --hc-radius: 14px;
+        max-width: 420px;
+      }
+      .brand-calendar::part(year-button) { border-color: #6d28d9; }
+    </style>
+    <hijri-calendar class="brand-calendar" numerals="latin"></hijri-calendar>
+  </template>
+
+  <h2 id="control">Control it from code</h2>
+  <template class="example">
+    <button type="button" id="f-today">Show this month</button>
+    <button type="button" id="f-jump">Show March 2027</button>
+    <button type="button" id="f-set">Select 25 December 2026</button>
+    <button type="button" id="f-clear">Clear</button>
+    <hijri-calendar id="f-ctl" numerals="latin" style="max-width:420px"></hijri-calendar>
+    <script>
+      (function () {
+        var cal = document.getElementById("f-ctl");
+        document.getElementById("f-today").onclick = function () { cal.goToToday(); };
+        document.getElementById("f-jump").onclick = function () { cal.goTo(2027, 2); }; // months start at 0
+        document.getElementById("f-set").onclick = function () { cal.value = "2026-12-25"; cal.goTo(2026, 11); };
+        document.getElementById("f-clear").onclick = function () { cal.clear(); };
+      })();
+    </script>
+  </template>
+
+  <h2 id="lists">Month and year lists</h2>
+  <p>Build your own dropdowns from the widget's names.</p>
+  <template class="example">
+    <select id="f-months" aria-label="Hijri month"></select>
+    <select id="f-years" aria-label="Hijri year"></select>
+    <script>
+      (function () {
+        var HC = customElements.get("hijri-calendar");
+        function fill(id, items) {
+          var select = document.getElementById(id);
+          items.forEach(function (item) { select.add(new Option(item.name, item.value)); });
+        }
+        fill("f-months", HC.getMonthList("hijri", "en"));
+        fill("f-years", HC.getYearList("hijri", "en", 1445, 1455));
+      })();
+    </script>
+  </template>
+</main>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

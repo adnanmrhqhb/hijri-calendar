@@ -186,9 +186,9 @@ The grid is focusable (Tab to it; in popup mode press **↓** in the input to op
 ## Notes
 
 * Supported range is 1000H–3000H, as in the original site.
-* The popup uses `position: fixed`. If you place the element inside an ancestor with a CSS
-  `transform`/`filter`, the browser will position it relative to that ancestor; put the element
-  elsewhere in the DOM (e.g. just before `</body>`) in that case.
+* The popup uses `position: fixed` and is placed under its input, or above it when only that side has
+  room; otherwise it shrinks and scrolls. It corrects for a moved (`translate`) ancestor, but not a
+  scaled or rotated one; in that case put the element just before `</body>`.
 * Port notes: the calendar arithmetic is a line-for-line port of `_lib/hijri_date.js` and
   `_lib/hijri_calendar.js` from `mumineen_calendar_js`, verified against its Jasmine specs and a
   full day-by-day round-trip from 1000H to 3000H. One upstream bug was fixed along the way:
