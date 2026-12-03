@@ -15,7 +15,10 @@
   <p class="lead">One script file adds a <code>&lt;hijri-calendar&gt;</code> tag to any web page. It has no dependencies and shows the Misri (Dawoodi Bohra) Hijri calendar beside Gregorian dates.</p>
 
   <template class="example">
-    <hijri-calendar style="max-width:420px" numerals="latin" miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json"></hijri-calendar>
+    <label for="start-date">Click the box to try it</label>
+    <input id="start-date" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#start-date" popup 
+      numerals="latin" miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json"></hijri-calendar>
   </template>
 
   <h2 id="install">Add it to a page</h2>

@@ -15,21 +15,23 @@
   <p class="lead">Each box is live. The code under it is exactly what runs, apart from the page's own styling.</p>
 
   <h2 id="popup">Popup picker</h2>
-  <p>The calendar opens under its input, or above it when there is only room there. In a short window it shrinks and scrolls.</p>
+  <p>The calendar opens under its input, or above it when there is only room there. Leave out <code>popup</code> to keep a calendar always visible.</p>
   <template class="example">
     <label for="f-popup">Date</label>
     <input id="f-popup" type="text" placeholder="Click to pick">
     <hijri-calendar target="#f-popup" popup numerals="latin"></hijri-calendar>
   </template>
 
-  <h2 id="inline">Inline calendar and the chosen date</h2>
-  <p>Without <code>popup</code> the calendar is always visible. Listen for <code>hijri-change</code>.</p>
+  <h2 id="inline">Read the chosen date</h2>
+  <p>Listen for <code>hijri-change</code>.</p>
   <template class="example">
-    <hijri-calendar id="f-inline" style="max-width:420px" numerals="latin"></hijri-calendar>
-    <output id="f-inline-out">Pick a day.</output>
+    <label for="f-read">Date</label>
+    <input id="f-read" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-read" popup id="f-read-cal" numerals="latin"></hijri-calendar>
+    <output id="f-read-out">Nothing picked yet.</output>
     <script>
-      document.getElementById("f-inline").addEventListener("hijri-change", function (e) {
-        document.getElementById("f-inline-out").textContent =
+      document.getElementById("f-read-cal").addEventListener("hijri-change", function (e) {
+        document.getElementById("f-read-out").textContent =
           e.detail ? e.detail.iso + "  =  " + e.detail.hijriText : "Cleared.";
       });
     </script>
@@ -38,25 +40,28 @@
   <h2 id="hijri-view">Hijri view</h2>
   <p><code>base="hijri"</code> lays the grid out by Hijri month. Leave out <code>numerals</code> for Arabic digits.</p>
   <template class="example">
-    <hijri-calendar base="hijri" style="max-width:420px"></hijri-calendar>
+    <label for="f-hbase">Hijri date</label>
+    <input id="f-hbase" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-hbase" popup base="hijri" format="hijri"></hijri-calendar>
   </template>
 
   <h2 id="formats">Output formats and a second Hijri field</h2>
   <p><code>format</code> shapes the main input. <code>target-hijri</code> fills another one.</p>
   <template class="example">
     <label for="f-greg">Gregorian</label>
-    <input id="f-greg" type="text">
+    <input id="f-greg" type="text" placeholder="Click to pick">
     <label for="f-hij">Hijri</label>
     <input id="f-hij" type="text" readonly>
-    <hijri-calendar target="#f-greg" target-hijri="#f-hij" format="D MMMM YYYY" hijri-format="hD hMMMM hYYYYH" numerals="latin" style="max-width:420px; margin-top:.75rem"></hijri-calendar>
+    <hijri-calendar target="#f-greg" target-hijri="#f-hij" popup
+      format="D MMMM YYYY" hijri-format="hD hMMMM hYYYYH" numerals="latin"></hijri-calendar>
   </template>
 
   <h2 id="range">Date range</h2>
-  <p>First click is the start, second is the end.</p>
+  <p>First click is the start, second is the end. The popup closes after the second.</p>
   <template class="example">
     <label for="f-range">Stay</label>
-    <input id="f-range" type="text" readonly>
-    <hijri-calendar id="f-range-cal" target="#f-range" range range-separator=" to " numerals="latin" style="max-width:420px; margin-top:.75rem"></hijri-calendar>
+    <input id="f-range" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-range" popup id="f-range-cal" range range-separator=" to " numerals="latin"></hijri-calendar>
     <output id="f-range-out">Pick a start and an end.</output>
     <script>
       document.getElementById("f-range-cal").addEventListener("hijri-range-change", function (e) {
@@ -70,21 +75,29 @@
   <h2 id="limits">Earliest and latest day</h2>
   <p>Dates are Gregorian unless they end in <code>H</code>. Limits apply to clicks only, so check the value again on your server.</p>
   <template class="example">
-    <hijri-calendar id="f-limit" min="2026-12-05" max="2026-12-24" numerals="latin" style="max-width:420px"></hijri-calendar>
+    <label for="f-lim">5 to 24 December 2026</label>
+    <input id="f-lim" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-lim" popup id="f-limit" min="2026-12-05" max="2026-12-24" numerals="latin"></hijri-calendar>
     <script>
-      document.getElementById("f-limit").goTo(2026, 11); // December 2026
+      document.getElementById("f-limit").goTo(2026, 11); // open on December 2026
     </script>
   </template>
 
   <h2 id="miqaats">Miqaats</h2>
-  <p>Point <code>miqaats-url</code> at the events file. Select a marked day to see the list.</p>
+  <p>Point <code>miqaats-url</code> at the events file. Pick a marked day, then open the picker again to read the list.</p>
   <template class="example">
-    <hijri-calendar miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json" max-badges="2" base="hijri" numerals="latin"></hijri-calendar>
+    <label for="f-miq">Date</label>
+    <input id="f-miq" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-miq" popup base="hijri" numerals="latin"
+      miqaats-url="https://hijri-calendar-woad.vercel.app/miqaats.json" max-badges="2"></hijri-calendar>
   </template>
 
   <h2 id="week">Monday first and a fixed theme</h2>
+  <p>Set the first day of the week and force light or dark.</p>
   <template class="example">
-    <hijri-calendar week-start="monday" theme="dark" numerals="latin" style="max-width:420px"></hijri-calendar>
+    <label for="f-week">Date</label>
+    <input id="f-week" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-week" popup week-start="monday" theme="dark" numerals="latin"></hijri-calendar>
   </template>
 
   <h2 id="colours">Your own colours</h2>
@@ -97,27 +110,32 @@
         --hc-today-bg: #ede9fe;
         --hc-today-fg: #3b0764;
         --hc-radius: 14px;
-        max-width: 420px;
       }
       .brand-calendar::part(year-button) { border-color: #6d28d9; }
     </style>
-    <hijri-calendar class="brand-calendar" numerals="latin"></hijri-calendar>
+    <label for="f-brand">Date</label>
+    <input id="f-brand" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-brand" popup class="brand-calendar" numerals="latin"></hijri-calendar>
   </template>
 
   <h2 id="control">Control it from code</h2>
+  <p>Buttons can open the picker, move it and set its value.</p>
   <template class="example">
-    <button type="button" id="f-today">Show this month</button>
-    <button type="button" id="f-jump">Show March 2027</button>
+    <label for="f-ctl-in">Date</label>
+    <input id="f-ctl-in" type="text" placeholder="Click to pick">
+    <hijri-calendar target="#f-ctl-in" popup id="f-ctl" numerals="latin"></hijri-calendar>
+    <button type="button" id="f-open">Open</button>
+    <button type="button" id="f-jump">Open at March 2027</button>
     <button type="button" id="f-set">Select 25 December 2026</button>
     <button type="button" id="f-clear">Clear</button>
-    <hijri-calendar id="f-ctl" numerals="latin" style="max-width:420px"></hijri-calendar>
     <script>
       (function () {
         var cal = document.getElementById("f-ctl");
-        document.getElementById("f-today").onclick = function () { cal.goToToday(); };
-        document.getElementById("f-jump").onclick = function () { cal.goTo(2027, 2); }; // months start at 0
+        var input = document.getElementById("f-ctl-in");
+        document.getElementById("f-open").onclick = function () { cal.open(); };
+        document.getElementById("f-jump").onclick = function () { cal.open(); cal.goTo(2027, 2); }; // months start at 0
         document.getElementById("f-set").onclick = function () { cal.value = "2026-12-25"; cal.goTo(2026, 11); };
-        document.getElementById("f-clear").onclick = function () { cal.clear(); };
+        document.getElementById("f-clear").onclick = function () { cal.clear(); input.value = ""; };
       })();
     </script>
   </template>
